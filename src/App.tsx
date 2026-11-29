@@ -128,7 +128,8 @@ function App() {
       <main className="controls">
         <div className="control-group">
           <label>{t("select_files")}</label>
-          <div 
+          <button 
+            type="button"
             className="file-input-wrapper"
             onClick={() => fileInputRef.current?.click()}
           >
@@ -136,15 +137,15 @@ function App() {
               ? t("files_selected", { count: files.length })
               : t("drop_hint")
             }
-            <input 
-              type="file" 
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              multiple 
-              accept=".heic,.heif"
-              style={{ display: "none" }}
-            />
-          </div>
+          </button>
+          <input 
+            type="file" 
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            multiple 
+            accept=".heic,.heif"
+            style={{ display: "none" }}
+          />
         </div>
 
         <div className="settings">

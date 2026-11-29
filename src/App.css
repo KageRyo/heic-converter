@@ -70,6 +70,7 @@ header {
 }
 
 .file-input-wrapper {
+  width: 100%;
   border: 2px dashed #ccc;
   padding: 1.5rem;
   border-radius: 8px;
@@ -77,9 +78,12 @@ header {
   cursor: pointer;
   transition: all 0.2s;
   background-color: #fafafa;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
 }
 
-.file-input-wrapper:hover {
+.file-input-wrapper:hover:not(:disabled) {
   border-color: #007bff;
   background-color: #f0f7ff;
 }
