@@ -19,25 +19,16 @@ function App() {
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const selectedFiles = Array.from(e.target.files);
-      const validFiles = selectedFiles.filter(file => 
-        file.name.toLowerCase().endsWith(".heic") || 
-        file.name.toLowerCase().endsWith(".heif")
-      );
-      
-      const invalidCount = selectedFiles.length - validFiles.length;
-      if (invalidCount > 0) {
-        setErrors(prev => [...prev, t("unsupported_skipped", { count: invalidCount })]);
-      }
-      
-      setFiles(validFiles);
-      setResults([]);
-      setErrors([]);
-      setSuccessCount(0);
-      setProgress(0);
-    }
+  const selectFiles = (selection: FileList) => {
+    const selectedFiles = Array.from(selection);
+    const validFiles = selectedFiles.filter(file => /\.hei[cf]$/i.test(file.name));
+    const invalidCount = selectedFiles.length - validFiles.length;
+
+    setFiles(validFiles);
+    setResults([]);
+    setErrors(invalidCount ? [t("unsupported_skipped", { count: invalidCount })] : []);
+    setSuccessCount(0);
+    setProgress(0);
   };
 
   const startConversion = async () => {
@@ -126,11 +117,24 @@ function App() {
       </header>
 
       <main className="controls">
-        <div className="control-group">
+        <div
+          className="control-group"
+          onDragOver={event => {
+            if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+          }}
+          onDrop={event => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            if (!isConverting && event.dataTransfer.files.length) {
+              selectFiles(event.dataTransfer.files);
+            }
+          }}
+        >
           <label>{t("select_files")}</label>
           <button 
             type="button"
             className="file-input-wrapper"
+            disabled={isConverting}
             onClick={() => fileInputRef.current?.click()}
           >
             {files.length > 0 
@@ -141,7 +145,11 @@ function App() {
           <input 
             type="file" 
             ref={fileInputRef}
-            onChange={handleFileChange}
+            disabled={isConverting}
+            onChange={event => {
+              if (event.target.files?.length) selectFiles(event.target.files);
+              event.target.value = "";
+            }}
             multiple 
             accept=".heic,.heif"
             style={{ display: "none" }}
