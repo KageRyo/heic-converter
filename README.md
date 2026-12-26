@@ -1,6 +1,6 @@
 # heic-converter
 
-A privacy-friendly browser-based HEIC/HEIF to JPG/PNG converter.
+Convert HEIC/HEIF photos to JPG or PNG in your browser.
 
 <img src="docs/images/screenshot.png" alt="HEIC Converter after a finished batch: three converted JPG files with thumbnails, a Download link for each, and a Download All as ZIP button" width="600">
 
@@ -8,10 +8,9 @@ A privacy-friendly browser-based HEIC/HEIF to JPG/PNG converter.
 
 - Convert HEIC/HEIF images to JPG or PNG
 - Batch conversion support
-- 100% client-side processing
-- No image upload
+- Runs entirely in your browser, so images are not uploaded
 - JPG quality control
-- GitHub Pages ready
+- Can be hosted on GitHub Pages
 
 ## Privacy Note
 
