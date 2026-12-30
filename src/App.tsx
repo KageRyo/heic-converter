@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import "./App.css";
-import { convertHeic } from "./converter";
+import { convertHeic, uniqueName } from "./converter";
 import type { OutputFormat, ConversionResult } from "./converter";
 import { useTranslation } from "react-i18next";
 import JSZip from "jszip";
@@ -19,13 +19,19 @@ function App() {
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const discardResults = () => {
+    // Each result holds a full image in memory until its URL is revoked
+    results.forEach(result => URL.revokeObjectURL(result.url));
+    setResults([]);
+  };
+
   const selectFiles = (selection: FileList) => {
     const selectedFiles = Array.from(selection);
     const validFiles = selectedFiles.filter(file => /\.hei[cf]$/i.test(file.name));
     const invalidCount = selectedFiles.length - validFiles.length;
 
     setFiles(validFiles);
-    setResults([]);
+    discardResults();
     setErrors(invalidCount ? [t("unsupported_skipped", { count: invalidCount })] : []);
     setSuccessCount(0);
     setProgress(0);
@@ -35,7 +41,7 @@ function App() {
     if (files.length === 0) return;
 
     setIsConverting(true);
-    setResults([]);
+    discardResults();
     setErrors([]);
     setSuccessCount(0);
     setProgress(0);
@@ -47,11 +53,12 @@ function App() {
       const file = files[i];
       try {
         const result = await convertHeic(file, { format, quality });
-        newResults.push(result);
+        const name = uniqueName(result.name, newResults.map(({ name }) => name));
+        newResults.push({ ...result, name });
         currentSuccess++;
         setSuccessCount(currentSuccess);
       } catch (err) {
-        setErrors(prev => [...prev, (err as Error).message]);
+        setErrors(prev => [...prev, `${file.name}: ${(err as Error).message}`]);
       }
       setProgress(Math.round(((i + 1) / files.length) * 100));
     }
@@ -83,11 +90,8 @@ function App() {
   };
 
   const clearAll = () => {
-    // Revoke all object URLs to free memory
-    results.forEach(result => URL.revokeObjectURL(result.url));
-    
     setFiles([]);
-    setResults([]);
+    discardResults();
     setErrors([]);
     setSuccessCount(0);
     setProgress(0);
